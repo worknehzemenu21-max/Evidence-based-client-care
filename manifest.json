@@ -1,18 +1,33 @@
 {
-  "id": "./",
+  "id": "/Evidence-based-client-care/",
   "name": "Evidence-Based Clinical Practice",
   "short_name": "EBCP",
   "description": "Evidence-based clinical practice reference based on Pediatric Pocket Book (2016) and STG 4th Edition",
   "lang": "am",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/Evidence-based-client-care/",
+  "scope": "/Evidence-based-client-care/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#ffffff",
   "theme_color": "#0f4c81",
   "icons": [
-    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/Evidence-based-client-care/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Evidence-based-client-care/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Evidence-based-client-care/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
