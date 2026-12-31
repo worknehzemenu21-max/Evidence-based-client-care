@@ -1,20 +1,27 @@
-// አዲስ ነገር ስትጭን ቁጥሩን ቀይር (v3, v4 ...)
+// አዲስ ነገር ስትጭን ቁጥሩን ቀይር (v4, v5 ...)
 const PREFIX = "pedi-cds-";
-const CACHE = PREFIX + "v2";
+const CACHE = PREFIX + "v3";
+const BASE = "/Evidence-based-client-care";
 const FILES = [
-  "./",
-  "./index.html",
-  "./manifest.json",
-  "./icon-192.png",
-  "./icon-512.png",
-  "./icon-maskable-512.png",
+  `${BASE}/`,
+  `${BASE}/index.html`,
+  `${BASE}/manifest.json`,
+  `${BASE}/icon-192.png`,
+  `${BASE}/icon-512.png`,
+  `${BASE}/icon-maskable-512.png`,
 ];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
     caches
       .open(CACHE)
-      .then((c) => c.addAll(FILES))
+      .then((c) =>
+        Promise.allSettled(
+          FILES.map((file) =>
+            c.add(file).catch((err) => console.warn("Failed to cache:", file, err))
+          )
+        )
+      )
       .then(() => self.skipWaiting())
   );
 });
@@ -53,7 +60,9 @@ self.addEventListener("fetch", (e) => {
         const c = await caches.open(CACHE);
         return (
           (await c.match(req, { ignoreSearch: true })) ||
-          (req.mode === "navigate" ? c.match("./index.html") : Response.error())
+          (req.mode === "navigate"
+            ? c.match(`${BASE}/index.html`)
+            : Response.error())
         );
       })
   );
