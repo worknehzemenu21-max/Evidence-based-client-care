@@ -160,6 +160,11 @@
   .suggest-item { flex-wrap: wrap; }
     .ann { display:none; background:#fff7ed; border:1px solid #fdba74; border-radius:10px; padding:12px; margin:10px 0; }
   .ann img { max-width:100%; border-radius:8px; margin-top:8px; }
+  .ann p { white-space:pre-wrap; }
+  .admin-board input[type=text], .admin-board input[type=url], .admin-board input[type=password], .admin-board textarea { width:100%; box-sizing:border-box; padding:10px; margin:4px 0 10px; border:1px solid #cbd5e1; border-radius:8px; font:inherit; background:#fff; color:#0f172a; }
+  .admin-board .adm-check { display:flex; gap:8px; align-items:center; margin-bottom:10px; font-weight:400; }
+  .admin-board .adm-check input { width:auto; margin:0; flex:none; }
+  .admin-board .btn { width:100%; margin-top:6px; }
   </style>
 </head>
 <body>
@@ -179,7 +184,6 @@
       </div>
       <div class="top-actions">
         <button type="button" id="installAppBtn" class="install-pill-btn" onclick="triggerPwaInstall()">Install App</button>
-        <div id="usagePill" class="pill-usage">Cases Completed: 0</div>
       </div>
     </div>
     <div class="nav-tabs">
@@ -199,10 +203,26 @@
             <option value="Ward (ተጨማሪ)">Ward (ተጨማሪ)</option>
           </select>
           <div class="input-wrap">
-            <input id="directDiagnosis" type="text" autocomplete="off" spellcheck="false" placeholder="Specific Diagnosis ጻፍ (ለምሳሌ Cholera, Burn, Meningitis)..." />
+            <input id="directDiagnosis" type="text" autocomplete="off" spellcheck="false" placeholder="ዲያግኖሲስ ጻፍ (ለምሳሌ Cholera)" />
             <div id="directSuggest" class="suggest-box"></div>
           </div>
           <button type="button" class="btn btn-direct" onclick="goDirectPage2()">ሕክምናውን አሳይ (Page 2) →</button>
+        </div>
+        <button type="button" class="about-modal-btn" style="display:block; margin:12px auto 0;" onclick="const b=document.getElementById('adminBoard'); b.hidden=!b.hidden;">🔒 Admin Board (ማስታወቂያ)</button>
+        <div id="adminBoard" class="card admin-board" hidden>
+          <h3>ማስታወቂያ መልቀቂያ (ለባለቤቱ ብቻ)</h3>
+          <label for="admToken">GitHub Token</label>
+          <input id="admToken" type="password" autocomplete="off" placeholder="github_pat_...">
+          <label class="adm-check"><input id="admRemember" type="checkbox"> Token በዚህ ስልክ ላይ አስታውስ</label>
+          <label for="admTitle">ርዕስ</label>
+          <input id="admTitle" type="text" value="ማስታወቂያ">
+          <label for="admMessage">መልእክት</label>
+          <textarea id="admMessage" rows="4" placeholder="ማስታወቂያውን እዚህ ጻፍ"></textarea>
+          <label for="admLink">Link (ካለ፤ https://)</label>
+          <input id="admLink" type="url" placeholder="https://">
+          <button type="button" class="btn btn-direct" onclick="publishAnnouncement(true)">ማስታወቂያውን ልቀቅ</button>
+          <button type="button" class="btn btn-secondary" onclick="publishAnnouncement(false)">ማስታወቂያውን አጥፋ</button>
+          <p id="admStatus" class="copy-status"></p>
         </div>
       </div>
       <div id="step2" class="step">
@@ -236,7 +256,7 @@
     </div>
     <footer id="app-footer" class="official-footer-card">
   <div id="copyright-line" class="official-copyright-line">
-    &copy; <span id="copyright-year">2026</span> Workneh Zemenu Addis &mdash; All Rights Reserved | Official Build v99
+    &copy; <span id="copyright-year">2026</span> Workneh Zemenu Addis &mdash; All Rights Reserved | Official Build v100
   </div>
   <div>
     <button type="button" id="checkUpdateBtn" class="check-update-btn" onclick="checkForOfficialUpdateManual()">
@@ -6263,11 +6283,11 @@
         page: 387,
         symptoms: ["Fever, headache, myalgia, slow pulse; after brief remission: jaundice, bleeding, organ failure"],
         investigations: [{"test": "Notify; serology/PCR at reference lab; LFT, RFT, coagulation", "expected": "—"}],
-        firstLine: "Supportive care: fluids, paracetamol, manage bleeding and organ failure (no specific antiviral).",
+        firstLine: "No specific antiviral. Early phase: rest, oral hydration, paracetamol, tepid sponging. Jaundice, bleeding or organ failure: hospitalise for supportive care.",
         secondLine: "—",
         surgical: "—",
         nutrition: "—",
-        nonPharm: "Avoid NSAIDs/aspirin; isolate from mosquitoes; report outbreak; vaccination. (Management summarised from general standards; check book p.388.)"
+        nonPharm: "Avoid NSAIDs. Protect the patient from mosquito bites for 5 days after symptoms start; report; vaccination (not for immunosuppressed)."
       },
       {
         source: "STG 4th",
@@ -6302,9 +6322,9 @@
         page: 405,
         symptoms: ["Indolent cough, fever, night sweats, large foul sputum; poor teeth, aspiration risk"],
         investigations: [{"test": "CXR / CT", "expected": "Cavity with air-fluid level"}, {"test": "Sputum AFB, Gram stain, culture", "expected": "—"}],
-        firstLine: "Antibiotics with anaerobic cover, e.g. Ampicillin-sulbactam or Ceftriaxone + Metronidazole, for weeks until resolution (regimen/duration: confirm on book p.407).",
-        secondLine: "—",
-        surgical: "Refer if no response or obstruction suspected.",
+        firstLine: "Ampicillin-sulbactam 1.5–3 g IV QID. IV for at least 2–3 weeks with clear improvement, then oral Amoxicillin-clavulanate 625 mg TID or 875–1000 mg BID (penicillin allergy: Clindamycin 450–600 mg TID). Total usually 3–8 weeks, sometimes months.",
+        secondLine: "Piperacillin-tazobactam 4.5 g every 6 h OR Meropenem 1 g every 8 h OR Penicillin G 1–2 MU QID + Metronidazole 500 mg TID OR Ceftriaxone + Metronidazole (book prints ceftriaxone '1 or 2 g TID' — usual 1–2 g daily to BID, verify). Severe penicillin allergy: Clindamycin 600 mg IV TID.",
+        surgical: "Lobectomy/pneumonectomy if no response after 12 weeks, suspected malignancy, haemorrhage or abscess >6 cm.",
         nutrition: "—",
         nonPharm: "Chest physiotherapy, postural drainage."
       },
@@ -6790,15 +6810,15 @@
         nonPharm: "Aspirin 81 mg daily from 12 weeks to prevent preeclampsia."
       }
     ];
-    const CURRENT_APP_VERSION = "1.0.7";
+    const CURRENT_APP_VERSION = "1.0.8";
     const APP_OWNERSHIP = {
       appName: "stg 4th and pediatrics 2016 clinical giude line",
       ownerName: "Workneh Zemenu Addis",
       credentials: "BSc in Comprehensive Nursing",
       startYear: 2026,
       repositoryUrl: "https://github.com/worknehzemenu21-max/-STG4-PEDI-2016-CLINICAL-NOTE",
-      liveUrl: "https://worknehzemenu21-max.github.io/-STG4-PEDI-2016-CLINICAL-NOTE/",
-      referenceSource: "stg 4th edition and pediatrics 2016 treatment giudeline",
+      liveUrl: "https://worknehzemenu21-max.github.io/Evidence-based-client-care/",
+      referenceSource: "STG 4th Edition (2021) and Pediatric Pocket Book (2016) treatment guidelines",
       clinicalDisclaimer: "ይህ መተግበሪያ ለፈጣን የክሊኒካል ማጣቀሻ እና ለትምህርት ድጋፍ የተዘጋጀ ነው። የሕክምና ውሳኔ እና የመድኃኒት መጠን (mg/kg dose) ከመስጠትዎ በፊት የታካሚውን ክብደት፣ ዕድሜ፣ ዕለታዊ ኦፊሴላዊ መመሪያ እና የቅርብ ጊዜ የሕክምና ማስረጃዎችን ያረጋግጡ።",
       copyrightNotice: "ይህ መተግበሪያ፣ አቀራረቡ እና የተዋቀረው የይዘት አደረጃጀት የ Workneh Zemenu Addis ንብረት ናቸው። ያለ ፈጣሪው ፈቃድ ሙሉውን ወይም ከፊሉን እንደ ራስ ንብረት መቅዳት፣ መሰረቅ ወይም ማሰራጨት የተከለከለ ነው።"
     };
@@ -6909,13 +6929,9 @@
         else el.textContent = "የቅርብ ጊዜውን ቨርዥን እየተጠቀሙ ነው።";
       } catch (e) { el.textContent = "መፈተሽ አልተቻለም። ኢንተርኔትዎን ያረጋግጡ።"; }
     }
-    const USAGE_KEY = "ped_stg_2016_cases_v2";
     let selectedKeys = new Set();
     let activeSuggest = { direct: -1 };
     let currentState = { diag: null, picked: null };
-    function getUsageCount() { try { return parseInt(localStorage.getItem(USAGE_KEY) || "0", 10) || 0; } catch (e) { return 0; } }
-    function incrementUsage() { const n = getUsageCount() + 1; try { localStorage.setItem(USAGE_KEY, String(n)); } catch (e) {} updateUsagePill(); }
-    function updateUsagePill() { const el = document.getElementById("usagePill"); if (el) el.textContent = "Cases Completed: " + getUsageCount(); }
     function switchView(viewId, btn) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -7025,7 +7041,6 @@
       document.getElementById("copyStatusMsg").textContent = "";
       renderTreatment();
       showStep("step2");
-      incrementUsage();
     }
     // አንድ ዲያግኖሲስ ብቻ በትክክል ሲታወቅ ነው የሚከፈተው፤ ካልሆነ ተጠቃሚው ከዝርዝሩ ይመርጣል
     function goDirectPage2() {
@@ -7159,7 +7174,6 @@
       document.getElementById("directSuggest").classList.remove("open");
     });
     attachSuggestEvents("directDiagnosis", "directSuggest", "direct");
-    updateUsagePill();
     renderOwnershipInfo();
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
@@ -7188,20 +7202,58 @@
   if (window.matchMedia("(display-mode: standalone)").matches || navigator.standalone) countInstall();
 
   // ማስታወቂያ፦ announcement.json ፋይልን ያነባል
+  function showAnnouncement(a) {
+    const box = document.getElementById("annBox");
+    box.textContent = "";
+    box.style.display = "none";
+    if (!a || !a.active) return;
+    const add = (tag, text) => { const el = document.createElement(tag); if (text) el.textContent = text; box.appendChild(el); return el; };
+    const safe = u => typeof u === "string" && (u.startsWith("https://") || u.startsWith("./"));
+    if (a.title) add("strong", "📢 " + a.title);
+    if (a.message) add("p", a.message);
+    if (safe(a.image)) add("img").src = a.image;
+    if (safe(a.link)) { const l = add("a", a.linkText || "ተጨማሪ ይመልከቱ"); l.href = a.link; l.target = "_blank"; l.rel = "noopener"; l.style.display = "block"; }
+    box.style.display = "block";
+  }
   fetch("./announcement.json?t=" + Date.now(), { cache: "no-store" })
-    .then(r => r.ok ? r.json() : null)
-    .then(a => {
-      if (!a || !a.active) return;
-      const box = document.getElementById("annBox");
-      const add = (tag, text) => { const el = document.createElement(tag); if (text) el.textContent = text; box.appendChild(el); return el; };
-      const safe = u => typeof u === "string" && (u.startsWith("https://") || u.startsWith("./"));
-      if (a.title) add("strong", "📢 " + a.title);
-      if (a.message) add("p", a.message);
-      if (safe(a.image)) add("img").src = a.image;
-      if (safe(a.link)) { const l = add("a", a.linkText || "ተጨማሪ ይመልከቱ"); l.href = a.link; l.target = "_blank"; l.rel = "noopener"; l.style.display = "block"; }
-      box.style.display = "block";
-    })
-    .catch(() => {});
+    .then(r => r.ok ? r.json() : null).then(showAnnouncement).catch(() => {});
+
+  // Admin board፦ announcement.json ን በ GitHub API ይቀይራል። Token በኮዱ ውስጥ አይቀመጥም።
+  const ADM_API = "https://api.github.com/repos/worknehzemenu21-max/-STG4-PEDI-2016-CLINICAL-NOTE/contents/announcement.json";
+  const ADM_KEY = "pediCdsAdminToken";
+  try { const t = localStorage.getItem(ADM_KEY); if (t) { document.getElementById("admToken").value = t; document.getElementById("admRemember").checked = true; } } catch (e) {}
+
+  async function publishAnnouncement(active) {
+    const val = id => document.getElementById(id).value.trim();
+    const status = text => { document.getElementById("admStatus").textContent = text; };
+    const token = val("admToken"), message = val("admMessage"), link = val("admLink");
+    if (!token) return status("GitHub Token ያስገቡ።");
+    if (active && !message) return status("መልእክቱን ይጻፉ።");
+    if (link && !link.startsWith("https://")) return status("Link በ https:// መጀመር አለበት።");
+    const data = { active: active, title: val("admTitle"), message: message, link: link, linkText: "", image: "" };
+    const headers = { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" };
+    const explain = code => code === 401 ? "Token ትክክል አይደለም ወይም ጊዜው አልፏል።"
+      : (code === 403 || code === 404) ? "Token ለዚህ repository የ Contents: Read and write ፈቃድ የለውም።"
+      : "አልተሳካም (code " + code + ")።";
+    status("በመላክ ላይ...");
+    try {
+      const old = await fetch(ADM_API, { headers: headers, cache: "no-store" });
+      if (!old.ok && old.status !== 404) return status(explain(old.status));
+      const sha = old.ok ? (await old.json()).sha : undefined;
+      const bytes = new TextEncoder().encode(JSON.stringify(data, null, 2));
+      const content = btoa(Array.from(bytes, c => String.fromCharCode(c)).join(""));
+      const res = await fetch(ADM_API, { method: "PUT", headers: headers, body: JSON.stringify({ message: "Update announcement", content: content, sha: sha }) });
+      if (!res.ok) return status(explain(res.status));
+      try {
+        if (document.getElementById("admRemember").checked) localStorage.setItem(ADM_KEY, token);
+        else localStorage.removeItem(ADM_KEY);
+      } catch (e) {}
+      showAnnouncement(data);
+      status(active ? "ተለቋል ✅ ለሌሎች ከ1-2 ደቂቃ በኋላ ይታያል።" : "ጠፍቷል ✅");
+    } catch (e) {
+      status("አልተላከም። ኢንተርኔትዎን ያረጋግጡ።");
+    }
+  }
 </script>
 </body>
 </html>
