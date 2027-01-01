@@ -1,42 +1,16 @@
-// አዲስ ነገር ስትጭን ቁጥሩን ቀይር (v4, v5 ...)
+// አዲስ ነገር ስትጭን ቁጥሩን ቀይር (v3, v4 ...)
 const PREFIX = "pedi-cds-";
-const CACHE = PREFIX + "v3";
-const BASE = "/Evidence-based-client-care";
-const FILES = [
-  `${BASE}/`,
-  `${BASE}/index.html`,
-  `${BASE}/manifest.json`,
-  `${BASE}/icon-192.png`,
-  `${BASE}/icon-512.png`,
-  `${BASE}/icon-maskable-512.png`,
-];
+const CACHE = PREFIX + "v8";
+const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(
-    caches
-      .open(CACHE)
-      .then((c) =>
-        Promise.allSettled(
-          FILES.map((file) =>
-            c.add(file).catch((err) => console.warn("Failed to cache:", file, err))
-          )
-        )
-      )
-      .then(() => self.skipWaiting())
-  );
+  e.waitUntil(caches.open(CACHE).then(async (c) => { await c.addAll(["./", "./index.html"]); await Promise.allSettled(FILES.map((f) => c.add(f))); }).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(
-          keys
-            .filter((k) => k.startsWith(PREFIX) && k !== CACHE)
-            .map((k) => caches.delete(k))
-        )
-      )
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith(PREFIX) && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -46,7 +20,7 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== self.location.origin) return;
-  if (url.pathname.endsWith("/version.json")) return;
+  if (url.pathname.endsWith("/version.json") || url.pathname.endsWith("/announcement.json")) return;
   e.respondWith(
     fetch(req, { cache: "no-cache" })
       .then((res) => {
@@ -58,12 +32,7 @@ self.addEventListener("fetch", (e) => {
       })
       .catch(async () => {
         const c = await caches.open(CACHE);
-        return (
-          (await c.match(req, { ignoreSearch: true })) ||
-          (req.mode === "navigate"
-            ? c.match(`${BASE}/index.html`)
-            : Response.error())
-        );
+        return (await c.match(req, { ignoreSearch: true })) || (req.mode === "navigate" ? c.match("./index.html") : Response.error());
       })
   );
 });
