@@ -161,10 +161,10 @@
     .ann { display:none; background:#fff7ed; border:1px solid #fdba74; border-radius:10px; padding:12px; margin:10px 0; }
   .ann img { max-width:100%; border-radius:8px; margin-top:8px; }
   .ann p { white-space:pre-wrap; }
-  .admin-board input[type=text], .admin-board input[type=url], .admin-board input[type=password], .admin-board textarea { width:100%; box-sizing:border-box; padding:10px; margin:4px 0 10px; border:1px solid #cbd5e1; border-radius:8px; font:inherit; background:#fff; color:#0f172a; }
-  .admin-board .adm-check { display:flex; gap:8px; align-items:center; margin-bottom:10px; font-weight:400; }
-  .admin-board .adm-check input { width:auto; margin:0; flex:none; }
+  .admin-board input[type=email], .admin-board input[type=password] { width:100%; box-sizing:border-box; padding:10px; margin:4px 0 10px; border:1px solid #cbd5e1; border-radius:8px; font:inherit; background:#fff; color:#0f172a; }
   .admin-board .btn { width:100%; margin-top:6px; }
+  .adm-count { text-align:center; padding:14px 0; }
+  .adm-count strong { display:block; font-size:3rem; color:#0f4c81; }
   </style>
 <style>
   #splash { position:fixed; inset:0; z-index:20000; background:#fff; color:#0f4c81; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; animation:splashOut .4s ease 2s forwards; }
@@ -227,20 +227,28 @@
           </div>
           <button type="button" class="btn btn-direct" onclick="goDirectPage2()">ሕክምናውን አሳይ (Page 2) →</button>
         </div>
-        <button type="button" class="about-modal-btn" style="display:block; margin:12px auto 0;" onclick="const b=document.getElementById('adminBoard'); b.hidden=!b.hidden;">🔒 Admin Board (ማስታወቂያ)</button>
+        <button type="button" class="about-modal-btn" style="display:block; margin:12px auto 0;" onclick="const b=document.getElementById('adminBoard'); b.hidden=!b.hidden;">🔒 Admin Dashboard</button>
         <div id="adminBoard" class="card admin-board" hidden>
-          <h3>ማስታወቂያ መልቀቂያ (ለባለቤቱ ብቻ)</h3>
-          <label for="admToken">GitHub Token</label>
-          <input id="admToken" type="password" autocomplete="off" placeholder="github_pat_...">
-          <label class="adm-check"><input id="admRemember" type="checkbox"> Token በዚህ ስልክ ላይ አስታውስ</label>
-          <label for="admTitle">ርዕስ</label>
-          <input id="admTitle" type="text" value="ማስታወቂያ">
-          <label for="admMessage">መልእክት</label>
-          <textarea id="admMessage" rows="4" placeholder="ማስታወቂያውን እዚህ ጻፍ"></textarea>
-          <label for="admLink">Link (ካለ፤ https://)</label>
-          <input id="admLink" type="url" placeholder="https://">
-          <button type="button" class="btn btn-direct" onclick="publishAnnouncement(true)">ማስታወቂያውን ልቀቅ</button>
-          <button type="button" class="btn btn-secondary" onclick="publishAnnouncement(false)">ማስታወቂያውን አጥፋ</button>
+          <form id="admLogin" onsubmit="adminLogin(event)">
+            <h3>Admin መግቢያ</h3>
+            <label for="admEmail">Email</label>
+            <input id="admEmail" type="email" autocomplete="username" required>
+            <label for="admPass">ፓስወርድ</label>
+            <input id="admPass" type="password" autocomplete="current-password" required>
+            <button type="submit" class="btn btn-direct">ግባ</button>
+            <button type="button" class="btn btn-secondary" onclick="adminReset()">ፓስወርድ ረሳሁ (ወደ email ላክ)</button>
+          </form>
+          <div id="admPanel" hidden>
+            <h3>📊 Dashboard</h3>
+            <div class="adm-count"><strong id="admCount">–</strong><span>አፑን የጫኑ ሰዎች (ስልኮች)</span></div>
+            <button type="button" class="btn btn-direct" onclick="loadInstallCount()">🔄 አድስ</button>
+            <form onsubmit="adminChangePassword(event)">
+              <label for="admNewPass">አዲስ ፓስወርድ (ቢያንስ 8 ፊደል)</label>
+              <input id="admNewPass" type="password" autocomplete="new-password" minlength="8" required>
+              <button type="submit" class="btn btn-secondary">ፓስወርድ ቀይር</button>
+            </form>
+            <button type="button" class="btn btn-secondary" onclick="adminLogout()">ውጣ</button>
+          </div>
           <p id="admStatus" class="copy-status"></p>
         </div>
       </div>
@@ -275,7 +283,7 @@
     </div>
     <footer id="app-footer" class="official-footer-card">
   <div id="copyright-line" class="official-copyright-line">
-    &copy; <span id="copyright-year">2026</span> Workneh Zemenu Addis &mdash; All Rights Reserved | Official Build v101
+    &copy; <span id="copyright-year">2026</span> Workneh Zemenu Addis &mdash; All Rights Reserved | Official Build v103
   </div>
   <div>
     <button type="button" id="checkUpdateBtn" class="check-update-btn" onclick="checkForOfficialUpdateManual()">
@@ -6829,7 +6837,7 @@
         nonPharm: "Aspirin 81 mg daily from 12 weeks to prevent preeclampsia."
       }
     ];
-    const CURRENT_APP_VERSION = "1.0.9";
+    const CURRENT_APP_VERSION = "1.1.1";
     const APP_OWNERSHIP = {
       appName: "stg 4th and pediatrics 2016 clinical giude line",
       ownerName: "Workneh Zemenu Addis",
@@ -6844,7 +6852,10 @@
     let deferredInstallPrompt = null;
     const isInstalledApp = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
     const installHelp = text => { document.getElementById("installHelp").textContent = text; };
-    if (isInstalledApp) document.getElementById("installBox").hidden = true;
+    if (isInstalledApp) {
+      document.getElementById("installAppBtn").hidden = true;
+      installHelp("✅ Installed App (አፑ ተጭኗል)");
+    }
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
@@ -7213,20 +7224,34 @@
   </script>
 
 <script>
-  // የጫኑ ሰዎችን ለመቁጠር፦ goatcounter.com ላይ የመረጡትን code እዚህ ያስገቡ
-  const GOATCOUNTER_CODE = "";
+// Firebase web config (ሚስጥር አይደለም፤ ፓስወርድ እዚህ አይጻፍም)
+window.PEDI_FIREBASE = {
+  apiKey: "AIzaSyA4QPKp5CSHyQixFCkXjffCo4K72soXj-w",
+  databaseURL: "https://evidence-based-clinical-default-rtdb.firebaseio.com"
+};
+</script>
+<script>
+  const FB = window.PEDI_FIREBASE || {};
+  const fbReady = !!(FB.apiKey && FB.databaseURL);
+  const fbDb = () => FB.databaseURL.replace(/\/+$/, "");
+  const INSTALL_FLAG = "pediCdsInstallSent";
 
-  function countInstall() {
+  // የጫነ ስልክ አንድ ጊዜ ብቻ ይቆጠራል (ኢንተርኔት ከሌለ ቀጥሎ ሲከፈት ይላካል)
+  async function countInstall() {
     try {
-      if (!GOATCOUNTER_CODE || localStorage.getItem("pediCdsInstallCounted")) return;
-      const img = new Image();
-      img.onload = () => localStorage.setItem("pediCdsInstallCounted", "1");
-      img.src = "https://" + GOATCOUNTER_CODE + ".goatcounter.com/count?p=install&e=true&rnd=" + Date.now();
+      if (!fbReady || localStorage.getItem(INSTALL_FLAG)) return;
+      let id = localStorage.getItem("pediCdsDeviceId");
+      if (!id) {
+        id = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join("");
+        localStorage.setItem("pediCdsDeviceId", id);
+      }
+      const r = await fetch(fbDb() + "/installs/" + id + ".json", { method: "PUT", body: JSON.stringify({ ".sv": "timestamp" }) });
+      if (r.ok) localStorage.setItem(INSTALL_FLAG, "1");
     } catch (e) {}
   }
   window.addEventListener("appinstalled", countInstall);
-  // ቀድመው የጫኑ፣ APK እና iPhone ተጠቃሚዎች አፑን ሲከፍቱ ይቆጠራሉ
-  if (window.matchMedia("(display-mode: standalone)").matches || navigator.standalone) countInstall();
+  window.addEventListener("online", () => { if (isInstalledApp) countInstall(); });
+  if (isInstalledApp) countInstall();
 
   // ማስታወቂያ፦ announcement.json ፋይልን ያነባል
   function showAnnouncement(a) {
@@ -7245,41 +7270,76 @@
   fetch("./announcement.json?t=" + Date.now(), { cache: "no-store" })
     .then(r => r.ok ? r.json() : null).then(showAnnouncement).catch(() => {});
 
-  // Admin board፦ announcement.json ን በ GitHub API ይቀይራል። Token በኮዱ ውስጥ አይቀመጥም።
-  const ADM_API = "https://api.github.com/repos/worknehzemenu21-max/-STG4-PEDI-2016-CLINICAL-NOTE/contents/announcement.json";
-  const ADM_KEY = "pediCdsAdminToken";
-  try { const t = localStorage.getItem(ADM_KEY); if (t) { document.getElementById("admToken").value = t; document.getElementById("admRemember").checked = true; } } catch (e) {}
-
-  async function publishAnnouncement(active) {
-    const val = id => document.getElementById(id).value.trim();
-    const status = text => { document.getElementById("admStatus").textContent = text; };
-    const token = val("admToken"), message = val("admMessage"), link = val("admLink");
-    if (!token) return status("GitHub Token ያስገቡ።");
-    if (active && !message) return status("መልእክቱን ይጻፉ።");
-    if (link && !link.startsWith("https://")) return status("Link በ https:// መጀመር አለበት።");
-    const data = { active: active, title: val("admTitle"), message: message, link: link, linkText: "", image: "" };
-    const headers = { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" };
-    const explain = code => code === 401 ? "Token ትክክል አይደለም ወይም ጊዜው አልፏል።"
-      : (code === 403 || code === 404) ? "Token ለዚህ repository የ Contents: Read and write ፈቃድ የለውም።"
-      : "አልተሳካም (code " + code + ")።";
-    status("በመላክ ላይ...");
+  // Admin Dashboard፦ Firebase email/password። ፓስወርድ በኮዱ ውስጥ አይቀመጥም።
+  let admToken = "";
+  try { localStorage.removeItem("pediCdsAdminToken"); } catch (e) {}
+  const admStatus = text => { document.getElementById("admStatus").textContent = text; };
+  const AUTH_ERRORS = {
+    INVALID_LOGIN_CREDENTIALS: "Email ወይም ፓስወርድ ትክክል አይደለም።",
+    INVALID_PASSWORD: "Email ወይም ፓስወርድ ትክክል አይደለም።",
+    EMAIL_NOT_FOUND: "Email ወይም ፓስወርድ ትክክል አይደለም።",
+    TOO_MANY_ATTEMPTS_TRY_LATER: "ብዙ ሙከራ ተደርጓል፤ ትንሽ ቆይተው ይሞክሩ።",
+    CREDENTIAL_TOO_OLD_LOGIN_AGAIN: "ወጥተው እንደገና ይግቡ።"
+  };
+  async function authCall(action, body) {
+    if (!fbReady) throw new Error("Firebase ገና አልተዘጋጀም (firebase-config.js ይሙሉ)።");
+    let r;
     try {
-      const old = await fetch(ADM_API, { headers: headers, cache: "no-store" });
-      if (!old.ok && old.status !== 404) return status(explain(old.status));
-      const sha = old.ok ? (await old.json()).sha : undefined;
-      const bytes = new TextEncoder().encode(JSON.stringify(data, null, 2));
-      const content = btoa(Array.from(bytes, c => String.fromCharCode(c)).join(""));
-      const res = await fetch(ADM_API, { method: "PUT", headers: headers, body: JSON.stringify({ message: "Update announcement", content: content, sha: sha }) });
-      if (!res.ok) return status(explain(res.status));
-      try {
-        if (document.getElementById("admRemember").checked) localStorage.setItem(ADM_KEY, token);
-        else localStorage.removeItem(ADM_KEY);
-      } catch (e) {}
-      showAnnouncement(data);
-      status(active ? "ተለቋል ✅ ለሌሎች ከ1-2 ደቂቃ በኋላ ይታያል።" : "ጠፍቷል ✅");
-    } catch (e) {
-      status("አልተላከም። ኢንተርኔትዎን ያረጋግጡ።");
+      r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:" + action + "?key=" + encodeURIComponent(FB.apiKey), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    } catch (e) { throw new Error("ኢንተርኔትዎን ያረጋግጡ።"); }
+    const data = await r.json();
+    if (!r.ok) {
+      const code = String(data.error && data.error.message || "").split(" ")[0];
+      throw new Error(AUTH_ERRORS[code] || "አልተሳካም (" + code + ")");
     }
+    return data;
+  }
+  async function loadInstallCount() {
+    const out = document.getElementById("admCount");
+    out.textContent = "…";
+    admStatus("");
+    try {
+      const r = await fetch(fbDb() + "/installs.json?shallow=true&auth=" + encodeURIComponent(admToken), { cache: "no-store" });
+      if (r.status === 401 || r.status === 403) { out.textContent = "–"; return admStatus("ፈቃድ የለም፤ እንደገና ይግቡ ወይም የ database rules ላይ email-ዎን ያረጋግጡ።"); }
+      if (!r.ok) throw new Error();
+      out.textContent = Object.keys(await r.json() || {}).length;
+    } catch (e) { out.textContent = "–"; admStatus("ቁጥሩን ማምጣት አልተቻለም።"); }
+  }
+  async function adminLogin(event) {
+    event.preventDefault();
+    admStatus("በመግባት ላይ...");
+    try {
+      const data = await authCall("signInWithPassword", { email: document.getElementById("admEmail").value.trim(), password: document.getElementById("admPass").value, returnSecureToken: true });
+      admToken = data.idToken;
+      document.getElementById("admPass").value = "";
+      document.getElementById("admLogin").hidden = true;
+      document.getElementById("admPanel").hidden = false;
+      await loadInstallCount();
+    } catch (e) { admStatus(e.message); }
+  }
+  async function adminReset() {
+    const email = document.getElementById("admEmail").value.trim();
+    if (!email) return admStatus("መጀመሪያ email ይጻፉ።");
+    try {
+      await authCall("sendOobCode", { requestType: "PASSWORD_RESET", email: email });
+      admStatus("ፓስወርድ መቀየሪያ link ወደ email ተልኳል (Spam ውስጥም ይመልከቱ)።");
+    } catch (e) { admStatus(e.message); }
+  }
+  async function adminChangePassword(event) {
+    event.preventDefault();
+    const input = document.getElementById("admNewPass");
+    try {
+      const data = await authCall("update", { idToken: admToken, password: input.value, returnSecureToken: true });
+      admToken = data.idToken;
+      input.value = "";
+      admStatus("ፓስወርድ ተቀይሯል ✅");
+    } catch (e) { admStatus(e.message); }
+  }
+  function adminLogout() {
+    admToken = "";
+    document.getElementById("admPanel").hidden = true;
+    document.getElementById("admLogin").hidden = false;
+    admStatus("");
   }
 </script>
 </body>
