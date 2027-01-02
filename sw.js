@@ -1,6 +1,6 @@
 // አዲስ ነገር ስትጭን ቁጥሩን ቀይር (v3, v4 ...)
 const PREFIX = "ebcc-";
-const CACHE = PREFIX + "v13";
+const CACHE = PREFIX + "v14";
 const FILES = ["./", "./index.html", "./manifest.json", "./ebcc-192.png", "./ebcc-512.png", "./ebcc-maskable-512.png"];
 
 self.addEventListener("install", (e) => {
