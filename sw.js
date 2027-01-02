@@ -1,24 +1,10 @@
-// አዲስ ነገር ስትጭን ቁጥሩን ቀይር (v12, v13 ...)
-const PREFIX = "pedi-cds-";
-const CACHE = PREFIX + "v12";
-const FILES = [
-  "./",
-  "./index.html",
-  "./manifest.json",
-  "./icon-192.png",
-  "./icon-512.png",
-  "./icon-maskable-512.png"
-];
+// አዲስ ነገር ስትጭን ቁጥሩን ቀይር (v3, v4 ...)
+const PREFIX = "ebcc-";
+const CACHE = PREFIX + "v13";
+const FILES = ["./", "./index.html", "./manifest.json", "./ebcc-192.png", "./ebcc-512.png", "./ebcc-maskable-512.png"];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(
-    caches.open(CACHE)
-      .then(async (c) => {
-        await c.addAll(["./", "./index.html"]);
-        await Promise.allSettled(FILES.map((f) => c.add(f)));
-      })
-      .then(() => self.skipWaiting())
-  );
+  e.waitUntil(caches.open(CACHE).then(async (c) => { await c.addAll(["./", "./index.html"]); await Promise.allSettled(FILES.map((f) => c.add(f))); }).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {
